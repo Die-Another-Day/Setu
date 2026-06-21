@@ -1,0 +1,359 @@
+/* ===== Design tokens =====
+   Subject: a railway co-travel safety network. The visual language borrows
+   from two real artifacts of Indian rail travel: the platform departure
+   board (tabular mono digits, terse status words) and the signal lamp
+   (red / amber / green = the one true safety vocabulary). Everything below
+   is derived from those two sources rather than generic SaaS defaults.
+*/
+:root {
+  --ink: #101826;
+  --ink-raised: #16202f;
+  --paper: #f7f4ec;
+  --paper-dim: #ece6d8;
+  --signal-amber: #f0a202;
+  --track-green: #2ba84a;
+  --alert-red: #d6402e;
+  --slate: #3a4b63;
+  --slate-soft: #5b6d87;
+  --line: rgba(247, 244, 236, 0.12);
+  --line-soft: rgba(16, 24, 38, 0.1);
+
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", monospace;
+
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(900px 500px at 15% -10%, rgba(43, 168, 74, 0.10), transparent 60%),
+    radial-gradient(900px 600px at 100% 0%, rgba(240, 162, 2, 0.08), transparent 55%),
+    var(--ink);
+  color: var(--paper);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+button { font-family: inherit; }
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+:focus-visible {
+  outline: 2px solid var(--signal-amber);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+.app-shell {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- Topbar: styled like a station nameboard ---- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  background: rgba(16, 24, 38, 0.82);
+  backdrop-filter: blur(10px);
+  z-index: 10;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: 0.01em;
+}
+.brand-lamp {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--track-green);
+  box-shadow: 0 0 10px var(--track-green);
+  animation: lamp-pulse 2.6s ease-in-out infinite;
+}
+@keyframes lamp-pulse {
+  0%, 100% { box-shadow: 0 0 6px var(--track-green); }
+  50% { box-shadow: 0 0 16px 3px var(--track-green); }
+}
+.topbar nav { display: flex; gap: 18px; font-size: 0.92rem; color: var(--slate-soft); }
+.topbar nav a { text-decoration: none; transition: color 0.15s; }
+.topbar nav a:hover { color: var(--paper); }
+.topbar-user { font-family: var(--font-mono); font-size: 0.82rem; color: var(--slate-soft); display:flex; align-items:center; gap:12px;}
+.btn-ghost {
+  background: none; border: 1px solid var(--line); color: var(--paper);
+  padding: 6px 12px; border-radius: var(--radius); cursor: pointer; font-size: 0.85rem;
+  transition: border-color 0.15s, transform 0.1s;
+}
+.btn-ghost:hover { border-color: var(--signal-amber); }
+.btn-ghost:active { transform: scale(0.97); }
+
+main.page { flex: 1; padding: 28px 20px 60px; max-width: 880px; width: 100%; margin: 0 auto; }
+
+h1, h2, h3 { font-family: var(--font-display); margin: 0 0 6px; }
+h1 { font-size: 1.7rem; }
+h2 { font-size: 1.2rem; }
+p.lede { color: var(--slate-soft); margin: 0 0 24px; max-width: 56ch; }
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--signal-amber);
+  margin-bottom: 8px;
+}
+
+/* ---- Ticket card: the signature surface, used for journeys & helpers ---- */
+.ticket {
+  background: linear-gradient(165deg, var(--ink-raised), rgba(22, 32, 47, 0.7));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  animation: fade-up 0.35s ease both;
+}
+.ticket:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  border-color: rgba(240, 162, 2, 0.25);
+}
+.ticket::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+}
+.ticket.status-active::before { background: var(--track-green); box-shadow: 0 0 10px var(--track-green); }
+.ticket.status-stopped::before { background: var(--slate); }
+.ticket-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.train-no {
+  font-family: var(--font-mono);
+  background: rgba(240, 162, 2, 0.12);
+  color: var(--signal-amber);
+  padding: 2px 8px;
+  border-radius: 5px;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+}
+.ticket-meta { font-size: 0.85rem; color: var(--slate-soft); margin-top: 6px; font-family: var(--font-mono); }
+.ticket-actions { margin-top: 12px; display: flex; gap: 10px; }
+
+/* ---- Signal lamp status indicator (the design's signature element) ---- */
+.signal-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.signal {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(16, 24, 38, 0.4);
+}
+.signal-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.signal.aligned .signal-dot { background: var(--track-green); box-shadow: 0 0 8px var(--track-green); }
+.signal.uncertain .signal-dot { background: var(--signal-amber); box-shadow: 0 0 8px var(--signal-amber); }
+.signal.diverged .signal-dot { background: var(--alert-red); box-shadow: 0 0 8px var(--alert-red); }
+.signal.unknown .signal-dot { background: var(--slate-soft); }
+.signal.aligned { animation: pulse-green 2.4s infinite; }
+@keyframes pulse-green {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(43,168,74,0); }
+  50% { box-shadow: 0 0 0 4px rgba(43,168,74,0.15); }
+}
+
+/* ---- Forms ---- */
+.field { margin-bottom: 16px; display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 0.82rem; color: var(--slate-soft); }
+.field input, .field select {
+  background: var(--ink-raised);
+  border: 1px solid var(--line);
+  color: var(--paper);
+  padding: 11px 12px;
+  border-radius: var(--radius);
+  font-size: 0.95rem;
+  font-family: var(--font-body);
+}
+.field input:focus, .field select:focus { border-color: var(--signal-amber); }
+.field-row { display: flex; gap: 12px; }
+.field-row .field { flex: 1; }
+
+.btn-primary {
+  background: linear-gradient(135deg, #ffb733, var(--signal-amber));
+  color: #1a1206;
+  border: none;
+  padding: 12px 20px;
+  border-radius: var(--radius);
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.95rem;
+  box-shadow: 0 4px 16px rgba(240, 162, 2, 0.25);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.btn-primary:hover { filter: brightness(1.05); box-shadow: 0 6px 20px rgba(240, 162, 2, 0.35); transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0) scale(0.98); }
+.btn-primary:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+.btn-danger { background: var(--alert-red); color: #fff; border: none; padding: 10px 16px; border-radius: var(--radius); cursor: pointer; font-weight: 600; transition: filter 0.12s; }
+.btn-danger:hover { filter: brightness(1.1); }
+.btn-secondary { background: transparent; border: 1px solid var(--line); color: var(--paper); padding: 10px 16px; border-radius: var(--radius); cursor: pointer; transition: border-color 0.15s, transform 0.1s; }
+.btn-secondary:hover { border-color: var(--paper); }
+.btn-secondary:active { transform: scale(0.98); }
+
+/* ---- Map: legend overlay + custom marker pins ---- */
+.map-wrap {
+  height: 380px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  margin-bottom: 16px;
+  position: relative;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+}
+.map-legend {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  z-index: 500;
+  background: rgba(16, 24, 38, 0.85);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  color: var(--paper);
+}
+.map-legend span { display: flex; align-items: center; gap: 6px; }
+.legend-swatch { width: 12px; height: 4px; display: inline-block; }
+.map-pin {
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--pin-color);
+  box-shadow: 0 0 0 3px rgba(16,24,38,0.6), 0 3px 10px rgba(0,0,0,0.5), 0 0 14px var(--pin-color);
+  border: 2px solid rgba(247,244,236,0.85);
+  font-size: 16px;
+}
+
+.error-banner {
+  background: rgba(214, 64, 46, 0.12);
+  border: 1px solid var(--alert-red);
+  color: #ff9d8c;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  font-size: 0.88rem;
+  margin-bottom: 16px;
+}
+.note-banner {
+  background: rgba(240, 162, 2, 0.1);
+  border: 1px solid var(--signal-amber);
+  color: var(--signal-amber);
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  font-size: 0.85rem;
+  margin-bottom: 16px;
+}
+
+.empty-state {
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  padding: 30px 20px;
+  text-align: center;
+  color: var(--slate-soft);
+}
+
+.auth-shell {
+  max-width: 380px;
+  margin: 8vh auto;
+  padding: 0 20px;
+}
+.auth-card {
+  background: linear-gradient(165deg, var(--ink-raised), rgba(22, 32, 47, 0.6));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(240, 162, 2, 0.06);
+  position: relative;
+  animation: fade-up 0.4s ease both;
+}
+.auth-switch { text-align: center; margin-top: 18px; font-size: 0.88rem; color: var(--slate-soft); }
+.auth-switch a { color: var(--signal-amber); text-decoration: none; }
+
+/* ---- Stat strip: quick-glance numbers on the dashboard ---- */
+.stat-strip { display: flex; gap: 12px; margin: 18px 0 28px; flex-wrap: wrap; }
+.stat-chip {
+  flex: 1;
+  min-width: 130px;
+  background: linear-gradient(165deg, var(--ink-raised), rgba(22, 32, 47, 0.5));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  animation: fade-up 0.35s ease both;
+}
+.stat-chip .stat-number {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--signal-amber);
+  display: block;
+}
+.stat-chip .stat-label { font-size: 0.78rem; color: var(--slate-soft); }
+
+.helper-card { display: flex; justify-content: space-between; align-items: center; }
+.helper-distance { font-family: var(--font-mono); color: var(--signal-amber); font-size: 0.85rem; }
+
+.tabs { display: flex; gap: 4px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+.tabs button {
+  background: none; border: none; color: var(--slate-soft); padding: 10px 4px; margin-right: 18px;
+  cursor: pointer; font-size: 0.92rem; border-bottom: 2px solid transparent;
+}
+.tabs button.active { color: var(--paper); border-bottom-color: var(--signal-amber); }
+
+.kv { font-family: var(--font-mono); font-size: 0.85rem; color: var(--slate-soft); }
+.kv strong { color: var(--paper); font-weight: 500; }
+
+.section-divider { border: none; border-top: 1px solid var(--line); margin: 26px 0; }
+
+.bottom-nav {
+  display: none;
+}
+@media (max-width: 640px) {
+  .topbar nav { display: none; }
+  .bottom-nav {
+    display: flex;
+    justify-content: space-around;
+    position: sticky;
+    bottom: 0;
+    background: var(--ink);
+    border-top: 1px solid var(--line);
+    padding: 10px 0 max(10px, env(safe-area-inset-bottom));
+  }
+  .bottom-nav a { text-decoration: none; color: var(--slate-soft); font-size: 0.75rem; display:flex; flex-direction:column; align-items:center; gap:4px; }
+  main.page { padding-bottom: 90px; }
+}
